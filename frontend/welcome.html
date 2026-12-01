@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreelancerHub — Turn Your Skills Into Opportunities</title>
+    <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="api.js"></script>
+    <style>
+        :root {
+            --bg: #03040b;
+            --cyan: #00d9ff;
+            --blue: #087bff;
+            --pink: #f000d8;
+            --text: #f8fbff;
+            --muted: rgba(214, 224, 238, 0.78);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html, body { height: 100%; }
+
+        body {
+            font-family: Inter, system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .cover {
+            position: relative;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            isolation: isolate;
+        }
+
+        .scene {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            background: #03040b;
+        }
+
+        .scene-photo {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: 58% 42%;
+            transform: scale(1.06);
+            filter: saturate(1.15) contrast(1.08) brightness(0.72);
+            animation: kenBurns 22s ease-in-out infinite alternate;
+        }
+
+        .glow {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse 70% 58% at 50% 42%, rgba(0, 217, 255, 0.34) 0%, rgba(8, 123, 255, 0.16) 34%, rgba(3, 4, 11, 0.28) 58%, transparent 74%),
+                radial-gradient(ellipse 55% 40% at 72% 38%, rgba(118, 43, 255, 0.18) 0%, transparent 62%),
+                radial-gradient(ellipse 42% 36% at 18% 78%, rgba(240, 0, 216, 0.1) 0%, transparent 70%);
+            animation: glowPulse 8s ease-in-out infinite;
+        }
+
+        .halo {
+            position: absolute;
+            left: 50%;
+            top: 40%;
+            width: min(780px, 92vw);
+            height: min(780px, 92vw);
+            transform: translate(-50%, -50%);
+            z-index: 2;
+            pointer-events: none;
+            border-radius: 50%;
+            border: 1px solid rgba(0, 217, 255, 0.22);
+            box-shadow:
+                0 0 120px 28px rgba(0, 217, 255, 0.1),
+                inset 0 0 90px 12px rgba(8, 123, 255, 0.1);
+            animation: haloBreath 10s ease-in-out infinite;
+        }
+
+        .halo::before,
+        .halo::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            inset: 10%;
+            border: 1px solid rgba(0, 217, 255, 0.1);
+        }
+
+        .halo::after {
+            inset: 22%;
+            border-color: rgba(240, 0, 216, 0.12);
+            animation: haloSpin 28s linear infinite;
+        }
+
+        .scrim {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            pointer-events: none;
+            background:
+                linear-gradient(180deg, rgba(3, 4, 11, 0.62) 0%, rgba(3, 4, 11, 0.34) 28%, rgba(3, 4, 11, 0.42) 58%, rgba(3, 4, 11, 0.88) 100%),
+                radial-gradient(ellipse at center, rgba(3, 4, 11, 0.18) 18%, rgba(3, 4, 11, 0.72) 100%);
+        }
+
+        .noise {
+            position: absolute;
+            inset: 0;
+            z-index: 4;
+            pointer-events: none;
+            opacity: 0.04;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.9'/%3E%3C/svg%3E");
+        }
+
+        .brand {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 28px 36px;
+            animation: fadeDown 0.9s ease both;
+        }
+
+        .brand img {
+            width: 44px;
+            height: 44px;
+            object-fit: contain;
+            filter: drop-shadow(0 0 16px rgba(0, 217, 255, 0.55));
+            animation: logoFloat 4.8s ease-in-out infinite;
+        }
+
+        .brand-name {
+            font-size: 1.28rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1;
+        }
+
+        .brand-name span { color: var(--pink); }
+
+        .stage {
+            position: relative;
+            z-index: 10;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 24px 80px;
+        }
+
+        .copy {
+            width: min(880px, 100%);
+            text-align: center;
+        }
+
+        h1 {
+            font-size: clamp(2.4rem, 6.4vw, 4.7rem);
+            font-weight: 800;
+            letter-spacing: -0.048em;
+            line-height: 1.06;
+            text-wrap: balance;
+            text-shadow: 0 10px 40px rgba(3, 4, 11, 0.55);
+            animation: fadeUp 0.95s 0.12s ease both;
+        }
+
+        .subtitle {
+            margin: 22px auto 0;
+            max-width: 580px;
+            color: var(--muted);
+            font-size: clamp(0.95rem, 1.55vw, 1.14rem);
+            line-height: 1.7;
+            font-weight: 400;
+            animation: fadeUp 0.95s 0.24s ease both;
+        }
+
+        .actions {
+            margin-top: 40px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+            animation: fadeUp 0.95s 0.36s ease both;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 156px;
+            padding: 14px 32px;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+            letter-spacing: 0.01em;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease, border-color 0.25s ease, filter 0.25s ease;
+        }
+
+        .btn-primary {
+            color: #fff;
+            background: linear-gradient(90deg, #00d9ff 0%, #087bff 100%);
+            box-shadow:
+                0 0 0 1px rgba(0, 217, 255, 0.3),
+                0 10px 28px rgba(8, 123, 255, 0.32),
+                0 0 34px rgba(0, 217, 255, 0.24);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px) scale(1.03);
+            filter: brightness(1.08);
+            box-shadow:
+                0 0 0 1px rgba(0, 217, 255, 0.55),
+                0 16px 40px rgba(8, 123, 255, 0.42),
+                0 0 46px rgba(0, 217, 255, 0.4);
+        }
+
+        .btn-secondary {
+            color: #fff;
+            background: rgba(7, 14, 36, 0.62);
+            border: 1px solid rgba(148, 180, 255, 0.22);
+            backdrop-filter: blur(14px);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px) scale(1.03);
+            border-color: rgba(0, 217, 255, 0.6);
+            background: rgba(12, 22, 54, 0.82);
+            box-shadow: 0 0 26px rgba(0, 217, 255, 0.18);
+        }
+
+        .btn:focus-visible {
+            outline: 2px solid var(--cyan);
+            outline-offset: 3px;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.82; }
+        }
+
+        @keyframes haloBreath {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.88; }
+            50% { transform: translate(-50%, -50%) scale(1.045); opacity: 1; }
+        }
+
+        @keyframes haloSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+
+        @keyframes kenBurns {
+            from { transform: scale(1.06) translate3d(0, 0, 0); }
+            to { transform: scale(1.12) translate3d(-1.4%, 1.2%, 0); }
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeDown {
+            from { opacity: 0; transform: translateY(-12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 640px) {
+            body { overflow: auto; }
+            .brand { padding: 22px 20px; }
+            .stage { padding: 8px 20px 56px; }
+            .btn { width: 100%; min-width: 0; }
+            .actions { width: 100%; }
+            .scene-photo { object-position: 62% 38%; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .glow, .halo, .halo::after, .brand img, h1, .subtitle, .actions, .brand, .scene-photo {
+                animation: none !important;
+            }
+            .scene-photo { transform: none; }
+        }
+    </style>
+</head>
+<body>
+    <main class="cover">
+        <div class="scene" aria-hidden="true">
+            <img class="scene-photo" src="assets/freelancer_hero.png" alt="">
+            <div class="glow"></div>
+            <div class="halo"></div>
+            <div class="scrim"></div>
+            <div class="noise"></div>
+        </div>
+
+        <header class="brand">
+            <img src="assets/logo.svg" alt="FreelancerHub">
+            <div class="brand-name">Freelancer<span>Hub</span></div>
+        </header>
+
+        <section class="stage">
+            <div class="copy">
+                <h1>Turn Your Skills Into Opportunities.</h1>
+                <p class="subtitle">Connect with talented freelancers, discover exciting projects, and build your future with FreelancerHub.</p>
+                <div class="actions">
+                    <a class="btn btn-primary" href="index.html#register">Sign Up</a>
+                    <a class="btn btn-secondary" href="index.html#login">Log In</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        (async function skipIfAuthenticated() {
+            const token = typeof getAuthToken === 'function' ? getAuthToken() : localStorage.getItem('authToken');
+            if (!token) return;
+            try {
+                await authAPI.getCurrentUser();
+                window.location.replace('index.html');
+            } catch (err) {
+                if (typeof removeAuthToken === 'function') {
+                    removeAuthToken();
+                } else {
+                    localStorage.removeItem('authToken');
+                }
+            }
+        })();
+    </script>
+</body>
+</html>
